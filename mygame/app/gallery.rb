@@ -16,6 +16,8 @@ module Gallery
   IDLE_BEFORE_AUTOPLAY = 300
   POINTER_RESTS = 180
   FILM_FOR = 240 # frames, unless the demo names its own
+  LINK = [150, 180, 255].freeze
+  REPOSITORY = "https://github.com/jmonteiro/dragonruby-vfx".freeze
   NUMBER_KEYS = [:one, :two, :three, :four, :five, :six, :seven, :eight, :nine].freeze
 
   def self.tick(args)
@@ -53,9 +55,11 @@ module Gallery
     step = -1 if keys.left || (click && click.inside_rect?(PREVIOUS))
     step = 1 if keys.right || (click && click.inside_rect?(FOLLOWING))
     show(gallery, gallery[:index] + step) unless step == 0
+    on_link = click && step == 0 && click.inside_rect?(link_rect(DEMOS[gallery[:index]]))
+    DR.openurl(source(DEMOS[gallery[:index]])) if on_link
 
     number = NUMBER_KEYS.index { |name| keys.send(name) }
-    action = step == 0 && (keys.space || !click.nil?)
+    action = step == 0 && !on_link && (keys.space || !click.nil?)
     gallery[:idle] = action || number ? 0 : gallery[:idle] + 1
     { action: action ? true : false, number: number ? number + 1 : nil, auto: gallery[:idle] >= IDLE_BEFORE_AUTOPLAY,
       mouse: args.inputs.mouse, pointer: pointer(args, gallery) }
@@ -72,6 +76,20 @@ module Gallery
     gallery[:still] < POINTER_RESTS ? { x: mouse.x, y: mouse.y } : nil
   end
 
+  # The effect's file on GitHub: its name in the top bar opens it.
+  def self.source(demo)
+    "#{REPOSITORY}/blob/main/mygame/lib/vfx/#{demo::ID}.rb"
+  end
+
+  def self.link_text(demo)
+    "lib/vfx/#{demo::ID}.rb on GitHub"
+  end
+
+  def self.link_rect(demo)
+    w, = GTK.calcstringbox(link_text(demo), size_px: 18)
+    { x: 76, y: 668, w: w + 16, h: 40 }
+  end
+
   # The bars above and below the demo.
   def self.chrome(demo, index)
     [{ x: 0, y: 656, w: 1280, h: 64, path: :solid, r: 10, g: 12, b: 20, a: 225 },
@@ -79,9 +97,16 @@ module Gallery
      button(PREVIOUS, "<"), button(FOLLOWING, ">"),
      Stage.text(640, 688, demo::TITLE, size: 28, align: 0.5),
      Stage.text(1196, 688, "#{index + 1} / #{DEMOS.length}", size: 18, color: Stage::GREY, align: 1),
-     Stage.text(84, 688, "lib/vfx/#{demo::ID}.rb", size: 18, color: Stage::GREY),
+     link(demo),
      Stage.text(640, 56, demo::BLURB, size: 19, align: 0.5),
      Stage.text(640, 26, "#{demo::CONTROLS}    Arrows: other effects", size: 17, color: Stage::GREY, align: 0.5)]
+  end
+
+  # Underlined, so it reads as a link.
+  def self.link(demo)
+    width = link_rect(demo)[:w] - 16
+    [Stage.text(84, 688, link_text(demo), size: 18, color: LINK),
+     { x: 84, y: 676, w: width, h: 1, path: :solid, r: LINK[0], g: LINK[1], b: LINK[2] }]
   end
 
   def self.button(rect, sign)

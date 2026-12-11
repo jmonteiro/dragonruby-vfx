@@ -1,9 +1,18 @@
 #!/bin/sh
-# Wraps a web build in web/index.html: the engine's page becomes play.html and
-# is shown in a 16:9 frame, with a link to the repository under it. See the
-# comment in web/index.html for why taps on phones need the frame.
+# Fits a web build's page for phones: adds a viewport tag (without one a phone
+# lays the page out 980 pixels wide and zooms it out) and web/touch.js, which
+# puts taps where they were aimed (its header explains why they miss).
 # Called by bin/web and bin/build; takes the build's folder.
 cd "$(dirname "$0")/.." || exit 1
 site=${1:?usage: bin/web_page builds/<name>-html5-<version>/}
-[ -f "$site/play.html" ] || mv "$site/index.html" "$site/play.html" || exit 1
-cp web/index.html "$site/index.html"
+page="$site/index.html"
+cp web/touch.js "$site/touch.js" || exit 1
+grep -q 'touch.js' "$page" && exit 0
+sed -i.bak \
+  -e 's|<meta charset="utf-8">|<meta charset="utf-8">\
+    <meta name="viewport" content="width=device-width, initial-scale=1">|' \
+  -e "s|<script type='text/javascript' src='dragonruby-html5-loader.js'>|<script src='touch.js'></script>\\
+    &|" "$page" || exit 1
+rm -f "$page.bak"
+grep -q 'name="viewport"' "$page" && grep -q "src='touch.js'" "$page" ||
+  { echo "bin/web_page: the engine's page changed; could not add the viewport tag and touch.js to $page"; exit 1; }

@@ -81,9 +81,11 @@ own copy of the engine remains the judge.
 - Never edit files under `mygame/` while an engine process runs, and never
   run two engines at once (`pgrep -fl dragonruby`).
 - `--test` with a wrong path opens a window and waits forever.
-- In a web build the engine maps a touch as a fraction of its whole window,
-  ignoring the black bars it adds when the window is not 16:9 (a mouse click
-  is mapped correctly). `web/index.html` keeps the game in a 16:9 frame for
-  that reason; `bin/web_page` puts it around every web build.
+- In a web build the engine places a touch as a fraction of its whole
+  window, ignoring the black bars it adds when the window is not 16:9 (a
+  mouse click is placed correctly), and the game cannot tell the window's
+  size. `web/touch.js` corrects touches in the page; `bin/web_page` adds it.
+  The game cannot be put in a frame instead: on phones, Safari and Firefox
+  the engine's loader refuses to run in one.
 - `docs/api/outputs.md` in the engine describes an old GLSL shader API. The
   current one is HLSL per render target; see `samples/14_shaders`.

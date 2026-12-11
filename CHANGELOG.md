@@ -2,10 +2,11 @@
 
 ## Unreleased
 
-- The gallery's arrows work on phones. The web build now opens in a page
-  that keeps the game in a 16:9 frame, because the engine places a touch
-  without allowing for the black bars around the game, and on a phone those
-  bars are wide. The page also links to this repository.
+- The gallery's arrows work on phones. The engine places a touch as if the
+  game filled the window, ignoring the black bars around it, and on a phone
+  those bars are wide; a script in the web build's page now moves each touch
+  back to where it was aimed.
+- The effect's file name at the top of the gallery links to it on GitHub.
 - Removed `experimental/shaders/`, the four shader effects that were never
   part of the library. They remain in the history at tag `v0.1.1`.
 
