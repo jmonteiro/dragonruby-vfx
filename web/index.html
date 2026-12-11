@@ -1,0 +1,52 @@
+<!doctype html>
+<!--
+  The page around the web build. bin/web_page installs it as index.html and
+  renames the engine's own page to play.html, which this one shows in a frame.
+
+  The frame is what makes taps work on phones. The engine maps a touch as a
+  fraction of its whole window onto the 1280x720 game, ignoring the black bars
+  it adds when the window is not 16:9; a mouse click is mapped correctly. On a
+  phone the bars are wide, so a tap lands far from where it was aimed, and the
+  arrows at the edges cannot be hit. Inside a 16:9 frame there are no bars.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dragonruby-vfx: visual effects for DragonRuby</title>
+<link rel="icon" href="favicon.png" type="image/png">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; }
+  body {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    height: 100vh; height: 100dvh; overflow: hidden;
+  }
+  iframe {
+    display: block; border: 0; aspect-ratio: 16 / 9;
+    width: min(100vw, calc((100vh - 28px) * 16 / 9));
+    width: min(100vw, calc((100dvh - 28px) * 16 / 9));
+  }
+  footer { height: 28px; line-height: 28px; font: 13px ui-monospace, Menlo, Consolas, monospace; color: #8a90a0; }
+  a { color: #d8dce6; }
+</style>
+</head>
+<body>
+<iframe id="game" title="dragonruby-vfx gallery" allow="autoplay; fullscreen; cross-origin-isolated"></iframe>
+<footer><a href="https://github.com/jmonteiro/dragonruby-vfx">github.com/jmonteiro/dragonruby-vfx</a></footer>
+<script>
+  // The engine needs SharedArrayBuffer, which a frame gets only when the page
+  // around it is cross-origin isolated too. The engine's service worker adds
+  // the headers for that; the first visit reloads once to come under it.
+  var game = document.getElementById("game");
+  if (window.crossOriginIsolated || !("serviceWorker" in navigator)) {
+    game.src = "play.html";
+  } else {
+    navigator.serviceWorker.register("dragonruby-serviceworker.js").then(function () {
+      if (navigator.serviceWorker.controller) game.src = "play.html";
+      else window.location.reload();
+    });
+  }
+  game.addEventListener("load", function () { game.focus(); });
+</script>
+</body>
+</html>

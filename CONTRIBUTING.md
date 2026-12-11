@@ -60,8 +60,9 @@ from the engine's samples.
 ## Commands
 
 `bin/run`, `bin/test`, `bin/lint`, `bin/shots`, `bin/clips`,
-`bin/web` (browser build only), `bin/serve`, `bin/pages` (publishes the
-gallery), `bin/release` and `bin/build` (every platform);
+`bin/web` (browser build only, wrapped by `bin/web_page`), `bin/serve`,
+`bin/pages` (publishes the gallery), `bin/release` and `bin/build` (every
+platform);
 see `README.md`.
 
 GitHub Actions runs the lint and the tests on every push. The tests there use
@@ -80,5 +81,9 @@ own copy of the engine remains the judge.
 - Never edit files under `mygame/` while an engine process runs, and never
   run two engines at once (`pgrep -fl dragonruby`).
 - `--test` with a wrong path opens a window and waits forever.
+- In a web build the engine maps a touch as a fraction of its whole window,
+  ignoring the black bars it adds when the window is not 16:9 (a mouse click
+  is mapped correctly). `web/index.html` keeps the game in a 16:9 frame for
+  that reason; `bin/web_page` puts it around every web build.
 - `docs/api/outputs.md` in the engine describes an old GLSL shader API. The
   current one is HLSL per render target; see `samples/14_shaders`.

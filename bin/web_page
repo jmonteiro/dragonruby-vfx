@@ -1,0 +1,9 @@
+#!/bin/sh
+# Wraps a web build in web/index.html: the engine's page becomes play.html and
+# is shown in a 16:9 frame, with a link to the repository under it. See the
+# comment in web/index.html for why taps on phones need the frame.
+# Called by bin/web and bin/build; takes the build's folder.
+cd "$(dirname "$0")/.." || exit 1
+site=${1:?usage: bin/web_page builds/<name>-html5-<version>/}
+[ -f "$site/play.html" ] || mv "$site/index.html" "$site/play.html" || exit 1
+cp web/index.html "$site/index.html"

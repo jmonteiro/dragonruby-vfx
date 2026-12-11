@@ -10,4 +10,5 @@ rm -rf builds mygame/shots
 grep -A6 'WARNING' builds.log
 rm -f builds.log
 find builds -mindepth 1 -maxdepth 1 ! -name '*.zip' ! -name '*-html5-*' -exec rm -rf {} +
+bin/web_page "$(ls -d builds/*-html5-*/ | head -1)" || exit 1
 du -sh builds/*
